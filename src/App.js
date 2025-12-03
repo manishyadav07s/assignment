@@ -1,25 +1,40 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
+import Checkin from './pages/Checkin';
+import AdminDashboard from './pages/AdminDashboard';
+import { ToastContainer } from 'react-toastify';
+import { initialUsers } from './data/mockData';
+import Navbar from './pages/Navbar';
 
-function App() {
+
+export default function App() {
+  const [users, setUsers] = useState(initialUsers);
+
+  const handleCheckIn = (id) => {
+    setUsers(prev => prev.map(user =>
+       user.id === id ? { ...user, checkedIn: true } : user
+      )
+    );
+  };
+
+  const handleUndoCheckIn = (id) => {
+    setUsers(prev =>prev.map(user =>
+        user.id === id ? { ...user, checkedIn: false } : user
+      )
+    );
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="p-2 font-sans">
+      <Navbar/>
+      <Routes>
+
+        <Route path="/" element={<Checkin users={users} onCheckIn={handleCheckIn} onUndoCheckIn={handleUndoCheckIn} />}/>
+        <Route path="/check-in" element={<Checkin users={users} onCheckIn={handleCheckIn} onUndoCheckIn={handleUndoCheckIn} />}/>
+        <Route path="/admin-dashboard" element={<AdminDashboard users={users} />} />
+      </Routes>
+
+      <ToastContainer />
     </div>
   );
 }
-
-export default App;
